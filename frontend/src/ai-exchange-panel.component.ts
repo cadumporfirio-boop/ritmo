@@ -35,7 +35,7 @@ import type {Profile,Activity} from './domain';
 export class AiExchangePanel {
  readonly exchange=inject(AiExchangeStore);readonly training=inject(TrainingStore);readonly planning=inject(PlanningStore);program=input<Program|null>(null);profile=input<Partial<Profile>>({});week=input<Activity[]>([]);back=output<void>();open=output<Program>();readonly message=signal('');readonly workouts=computed(()=>latestWorkouts(this.training.data()));readonly summary=replySummary;
  readonly historyMode=signal(false);readonly historyText=signal('');readonly historyPreview=signal<ReturnType<typeof parseHistory>|null>(null);readonly historyPrompt=historyPrompt;readonly historySchema=historySchema;readonly expandHistory=sessionExpansion;historyConfirmed=false;
- historyCounts(){const preview=this.historyPreview();if(!preview)return null;try{return mergeHistory(this.training.data(),preview.sessions);}catch{return null;}}
+ readonly historyCounts=computed(()=>{const preview=this.historyPreview();if(!preview)return null;try{return mergeHistory(this.training.data(),preview.sessions);}catch{return null;}});
  historyValues(values:object){return Object.entries(values).map(([key,value])=>key+': '+value).join(' · ');}
  downloadHistory(value:string,name:string,type:string){const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([value],{type}));link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(link.href),500);}
  reviewHistory(){this.historyConfirmed=false;this.historyPreview.set(null);try{const preview=parseHistory(this.historyText());mergeHistory(this.training.data(),preview.sessions);this.historyPreview.set(preview);this.message.set('Histórico válido. Confira todos os registros antes de importar.');}catch(error){this.fail(error);}}
