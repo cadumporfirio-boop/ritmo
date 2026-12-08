@@ -1,3 +1,4 @@
+import {mergeHistory} from './history-import';
 import {appStorage} from './app-storage';
 import {Injectable,signal} from '@angular/core';
 import {blankLibrary,parseTraining,saveRevision,startStructured,latestWorkouts} from './training';
@@ -41,6 +42,14 @@ export class TrainingStore {
   if(this.data().sessions.length>=500)throw Error('Limite de sessões atingido. Exporte sua biblioteca.');
   const saved=parseTraining<TrainingSession>({...active,completed:true},'session');
   this.data().sessions.push(saved);this.data().active=null;this.touch();this.screen.set('library');
+ }
+ importHistory(sessions:TrainingSession[]):{added:number;duplicates:number} {
+  if(this.blocked||this.error())throw Error(this.error()||'Armazenamento indisponível.');
+  const previous=this.data(),result=mergeHistory(previous,sessions);
+  if(!result.added.length)return {added:0,duplicates:result.duplicates};
+  this.data.set(result.library);this.touch();
+  if(this.error()){this.data.set(previous);throw Error(this.error());}
+  return {added:result.added.length,duplicates:result.duplicates};
  }
  restore(raw:unknown):void {
   const checked=parseTraining<TrainingLibrary>(raw,'library');

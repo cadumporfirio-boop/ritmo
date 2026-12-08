@@ -1,0 +1,8 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {parseHistory,mergeHistory} from '../src/history-import.ts';
+import {blankLibrary,startStructured,workout} from '../src/training.ts';
+const input={kind:'ritmo.history.import',schemaVersion:1,warnings:[],sessions:[{date:'2025-01-03',title:'Treino A',sport:'strength',note:'original',records:[{exercise:'Supino',equipment:'Barra',role:'work',values:{load:50,reps:8},note:''},{exercise:'Supino',equipment:'Barra',role:'work',values:{load:55,reps:6},note:'última'}]}]};
+test('preserves actual records and date, with no invented RIR',()=>{const {sessions}=parseHistory(JSON.stringify(input));const s=sessions[0];assert.equal(s.date.slice(0,10),'2025-01-03');assert.equal(s.completed,true);assert.deepEqual(s.entries.map(e=>e.values),[{load:50,reps:8},{load:55,reps:6}]);assert.equal(s.entries[1].note,'última');});
+test('append preserves active and existing data, reimport is ignored',()=>{const original=blankLibrary();original.active=startStructured(workout());const first=mergeHistory(original,parseHistory(JSON.stringify(input)).sessions);assert.equal(original.sessions.length,0);assert.deepEqual(first.library.active,original.active);const second=mergeHistory(first.library,parseHistory(JSON.stringify(input)).sessions);assert.equal(second.duplicates,1);assert.equal(second.library.sessions.length,1);});
+test('rejects impossible date and invalid metric',()=>{const bad=structuredClone(input);bad.sessions[0].date='2025-02-30';assert.throws(()=>parseHistory(JSON.stringify(bad)));bad.sessions[0].date='2025-02-28';bad.sessions[0].records[0].values.load=-1;assert.throws(()=>parseHistory(JSON.stringify(bad)));});
