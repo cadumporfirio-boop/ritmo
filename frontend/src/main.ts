@@ -20,10 +20,11 @@ import { initialState, restore, createSession, validSet, summarize, finishSessio
 import type { State, Activity, Series, Exercise } from './domain';
 import {PlanningPanel} from './planning-panel.component';
 import {TrainingPanel} from './training-panel.component';
+import {HistoryImportPanel} from './history-import-panel.component';
 import {TrainingStore} from './training.store';
 import type {Workout} from './training';
 
-@Component({selector:'ritmo-workspace',standalone:true,imports:[FormsModule,AnalysisComponent,TrainingPanel,PlanningPanel,ActiveCyclePanel,CloudAccount,ThemePicker,DataRights],templateUrl:'./app.html'})
+@Component({selector:'ritmo-workspace',standalone:true,imports:[FormsModule,AnalysisComponent,TrainingPanel,HistoryImportPanel,PlanningPanel,ActiveCyclePanel,CloudAccount,ThemePicker,DataRights],templateUrl:'./app.html'})
 class Workspace {
   readonly cloud=inject(CloudStore);
   readonly training=inject(TrainingStore);

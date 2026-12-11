@@ -356,3 +356,28 @@ test('conta envia mudanças, retoma após falha e bloqueia conflitos com outro a
 test('Hoje fecha boas-vindas até reabrir e conta fica no final do perfil',async()=>{const {dom,document,errors}=await open();let saved;try{assert.ok(document.querySelector('.welcome-note'));assert.equal(document.querySelector('.topbar .account-status'),null);assert.equal(document.querySelector('.account-status'),null);assert.equal(document.querySelector('.assistant-card h3').textContent,'Uma rotina que acompanha você.');document.querySelector('[aria-label="Fechar mensagem de boas-vindas"]').click();await delay();assert.equal(document.querySelector('.welcome-note'),null);await click(document,'⚙ Meu perfil');assert.ok(document.querySelector('.profile-account .account-status'));assert.equal(document.querySelector('.profile-account').previousElementSibling.classList.contains('profile-form'),true);await click(document,'◉ Hoje ↗');assert.equal(document.querySelector('.welcome-note'),null);saved=Object.fromEntries(Object.entries(dom.window.localStorage));assert.deepEqual(errors,[]);}finally{dom.window.close();}const reopened=await open(saved);try{assert.ok(reopened.document.querySelector('.welcome-note'));assert.deepEqual(reopened.errors,[]);}finally{reopened.dom.window.close();}});
 
 test('demo público não acessa Supabase nem dados pessoais, mesmo com conta selecionada',async()=>{const server=cloudServer(),seed=accountSeed(server),view=await open(seed,null,server.network,server.owner,'demo');try{await openAccount(view.document);assert.equal(server.calls.length,0);assert.ok(view.document.querySelector('cloud-account').textContent.includes('janela própria'));assert.equal(view.dom.window.localStorage.getItem('ritmo.account.'+server.owner+'.'+legacyName),seed['ritmo.account.'+server.owner+'.'+legacyName]);assert.ok(view.dom.window.localStorage.getItem(legacyKey));assert.deepEqual(view.errors,[]);}finally{view.dom.window.close();}});
+
+test('importação de histórico com IA fica no Histórico, não no planejamento',async()=>{
+ const {dom,document,errors}=await open();
+ try{
+  await click(document,'↗ Histórico');
+  const panel=document.querySelector('app-history-import-panel');assert.ok(panel);
+  assert.equal(panel.querySelector('#history-ai-import'),null);
+  await click(document,'Importar dados com IA');
+  assert.ok(panel.querySelector('textarea[readonly]')?.value);
+  button(document,'Baixar contrato JSON');
+  const previous=JSON.stringify(library(dom));
+  const field=panel.querySelector('textarea:not([readonly])');assert.ok(field);
+  field.value='{invalid';field.dispatchEvent(new dom.window.Event('input',{bubbles:true}));
+  await click(document,'Validar e revisar histórico');
+  assert.ok(panel.querySelector('[role="status"]')?.textContent.trim());
+  assert.equal(JSON.stringify(library(dom)),previous);
+  await click(document,'Fechar importação');
+  assert.equal(panel.querySelector('#history-ai-import'),null);
+  await enterPlanning(document);await click(document,'Montar com IA ↗');
+  assert.equal(document.querySelector('app-history-import-panel'),null);
+  assert.equal([...document.querySelectorAll('button')].some(b=>b.textContent.trim()==='Importar histórico externo'),false);
+  button(document,'Gerar pedido para copiar');
+  assert.deepEqual(errors,[]);
+ }finally{dom.window.close();}
+});
