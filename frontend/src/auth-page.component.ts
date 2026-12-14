@@ -3,7 +3,7 @@ import {Component,inject,signal} from '@angular/core';
 import {FormsModule} from '@angular/forms';
 import {CloudStore} from './cloud.store';
 @Component({selector:'auth-page',standalone:true,imports:[FormsModule,ThemePicker],template:`
-<main class="auth-page"><section class="auth-story"><a class="auth-brand" href="./" aria-label="Ritmo, início"><img src="icon.svg" width="38" height="38" alt="">ritmo</a><div class="auth-story-copy"><span class="auth-kicker">UM PASSO DE CADA VEZ</span><h1>Seu treino. <br>Seu tempo. <br>Seu ritmo.</h1><p>Planeje, registre e acompanhe sua evolução.</p></div><div class="auth-orbit" aria-hidden="true"><i></i><i></i><span></span></div><small>Menos planejamento. Mais movimento.</small></section>
+<main class="auth-page"><section class="auth-story"><a class="auth-brand" href="./" aria-label="Ritmo, início"><img src="icon.svg" width="38" height="38" alt="">ritmo</a><div class="auth-story-copy"><h1>Seu treino. <br>Seu ritmo.</h1></div><div class="auth-orbit" aria-hidden="true"><i></i><i></i><span></span></div></section>
 <section class="auth-access"><div class="auth-card"><theme-picker />
 @if(cloud.initializing() || cloud.verifying() || cloud.accessChecking()){
  <div class="auth-loading" role="status"><span class="auth-spinner" aria-hidden="true"></span><h2>Preparando seu acesso</h2><p>Só um instante.</p></div>
@@ -13,7 +13,8 @@ import {CloudStore} from './cloud.store';
  <span class="auth-kicker">RECUPERAR ACESSO</span><h2>Escolha uma nova senha</h2><p class="auth-intro">Use pelo menos 8 caracteres.</p>
  <form class="auth-form" (ngSubmit)="updatePassword()"><label>Nova senha<div class="auth-password"><input aria-label="Nova senha da conta" [type]="visible()?'text':'password'" name="new-password" autocomplete="new-password" [(ngModel)]="password" required minlength="8" maxlength="200"><button type="button" [attr.aria-label]="visible()?'Ocultar senha':'Mostrar senha'" (click)="visible.set(!visible())">{{visible()?'Ocultar':'Mostrar'}}</button></div></label><label>Confirmar senha<input aria-label="Confirmar nova senha" type="password" name="confirmation" autocomplete="new-password" [(ngModel)]="confirmation" required minlength="8" maxlength="200"></label><button class="primary auth-submit" [disabled]="cloud.busy()">{{cloud.busy()?'Salvando…':'Salvar nova senha'}}</button></form>
 }@else if(!cloud.verified()){
- <span class="auth-kicker">ENTRAR NO RITMO</span><h2>{{mode()==='signup'?'Comece por você.':mode()==='recover'?'Recupere seu acesso.':'Bom ter você aqui.'}}</h2><p class="auth-intro">{{mode()==='signup'?'Crie sua conta gratuita.':mode()==='recover'?'Enviaremos um link para o seu e-mail.':'Entre para continuar seu planejamento.'}}</p>
+ <h2>{{mode()==='signup'?'Criar conta':mode()==='recover'?'Recuperar senha':'Entrar'}}</h2>
+ @if(mode()==='recover'){<p class="auth-intro">Enviaremos um link por e-mail.</p>}
  @if(mode()!=='recover'){<div class="auth-tabs" aria-label="Acesso à conta"><button type="button" [class.selected]="mode()==='login'" [attr.aria-pressed]="mode()==='login'" (click)="changeMode('login')">Entrar</button><button type="button" [class.selected]="mode()==='signup'" [attr.aria-pressed]="mode()==='signup'" (click)="changeMode('signup')">Criar conta</button></div>}
  <form class="auth-form" (ngSubmit)="submit()"><label>E-mail<input aria-label="E-mail da conta" type="email" name="email" autocomplete="email" [(ngModel)]="email" required maxlength="254" placeholder="voce@exemplo.com"></label>
  @if(mode()!=='recover'){<label>Senha<div class="auth-password"><input aria-label="Senha da conta" [type]="visible()?'text':'password'" name="password" [autocomplete]="mode()==='signup'?'new-password':'current-password'" [(ngModel)]="password" required minlength="8" maxlength="200" [placeholder]="mode()==='signup'?'Pelo menos 8 caracteres':'Sua senha'"><button type="button" [attr.aria-label]="visible()?'Ocultar senha':'Mostrar senha'" (click)="visible.set(!visible())">{{visible()?'Ocultar':'Mostrar'}}</button></div></label>}
@@ -31,7 +32,6 @@ import {CloudStore} from './cloud.store';
 }
 @if(formError() || cloud.message()){<div class="auth-feedback" role="status">{{formError() || cloud.message()}}</div>}
 @if(cloud.user() && !cloud.verified() && !cloud.initializing()){<button class="text-button auth-back" [disabled]="cloud.busy()||cloud.verifying()" (click)="cloud.retryAccess()">Verificar conexão novamente</button>}
-@if(!cloud.initializing() && !cloud.verifying()){<p class="auth-footnote">Seus treinos acompanham você.</p>}
 <footer class="licenses-footer"><a href="licenses.html" target="_blank" rel="noopener">Licenças e créditos</a></footer></div></section></main>
 `})
 export class AuthPage {

@@ -5,14 +5,14 @@ import {METRICS,ROLES,expand,entryValid,evaluateEntry,goalLabel,sessionExpansion
 import type {TrainingSession,Entry,Metric,ExpandedStep} from './training';
 
 @Component({selector:'training-runner',standalone:true,imports:[FormsModule],template:`
- <section class="page-heading"><div><p class="eyebrow">{{readonly()?'HISTÓRICO · FICHA PRESERVADA':'EXECUÇÃO DO TREINO'}}</p><h1>{{session().plan.title}}<span>.</span></h1><p>Versão {{session().plan.revision}} · {{confirmed()}}/{{session().entries.length}} registros@if(skipped()>0){ · {{skipped()}} não realizados}</p></div><button class="secondary" (click)="back.emit()">Voltar ↗</button></section>
+ <section class="page-heading"><div><p class="eyebrow">{{readonly()?'HISTÓRICO':'EM TREINO'}}</p><h1>{{session().plan.title}}</h1><p>Versão {{session().plan.revision}} · {{confirmed()}}/{{session().entries.length}} registros@if(skipped()>0){ · {{skipped()}} não realizados}</p><progress aria-label="Registros confirmados" [value]="confirmed()" [max]="session().entries.length || 1"></progress></div><button class="secondary" (click)="back.emit()">Voltar ↗</button></section>
  @if(session().planning;as origin){<p class="notice">{{origin.programTitle}} · v{{origin.programRevision}} · dia {{origin.day}} @if(origin.stimulus){· {{origin.stimulus}}}</p>}
- @if(session().plan.notes){<p class="notice">{{session().plan.notes}}</p>}
+ @if(session().plan.notes){<details class="inline-help"><summary>Orientações do treino</summary><p>{{session().plan.notes}}</p></details>}
  <details class="inline-help runner-guide"><summary>Como ler as cores</summary><p>Verde: meta atingida. Âmbar: fora da faixa. Cinza: pendente ou sem meta.</p></details>
  @for(block of blocks();track block.key;let bi=$index){@let first=block.items[0].item.step;@let status=blockStatus(block.items);
  <section class="panel execution-block" [attr.data-exercise-tone]="status.tone"><div class="exercise-heading"><span class="exercise-number">{{bi+1<10?'0':''}}{{bi+1}}</span><div><h2>{{first.name}}</h2><p>{{block.items.length}} {{session().plan.sport==='martial'?'rounds':'séries'}} @if(first.equipment){· {{first.equipment}}}</p></div></div>
  @if(first.notes){<p class="entry-instructions">{{first.notes}}</p>}
- <p class="exercise-summary">{{status.registered}}/{{block.items.length}} séries registradas · {{status.matched}} na meta · {{status.outside}} fora da faixa</p>
+ <p class="exercise-summary">{{status.registered}}/{{block.items.length}} séries · {{status.matched}} na meta · {{status.outside}} fora da faixa</p>
  @if(!readonly()){<button class="complete-exercise" [attr.data-tone]="status.tone" [attr.aria-pressed]="status.complete" (click)="completeBlock(block.items)">{{status.complete?'✓ Exercício concluído · reabrir':'Concluir exercício ✓'}}</button>}
 
  <div class="series-grid-header" [style.grid-template-columns]="grid(block.items)"><span>Série</span>@for(metric of columns(block.items);track metric){<span>{{shortLabel(metric)}}@if(metrics[metric].unit){<small>{{metrics[metric].unit}}</small>}</span>}<span>Feito</span></div>

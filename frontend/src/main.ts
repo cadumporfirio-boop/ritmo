@@ -48,9 +48,21 @@ class Workspace {
   readonly selection = signal(Math.max(0,(new Date().getDay()+6)%7));
   readonly activity = computed(()=>this.state().week[this.selection()]);
   readonly summary = computed(()=>{this.dirty();return this.state().active?summarize(this.state().active!):{confirmed:0,total:0,volume:0,pending:0};});
+  readonly weekDates = computed(() => {
+    const monday = new Date(this.cycles.today() + 'T12:00:00');
+    monday.setDate(monday.getDate() - (monday.getDay() + 6) % 7);
+    return Array.from({length: 7}, (_, index) => {
+      const day = new Date(monday);
+      day.setDate(day.getDate() + index);
+      return day.getDate();
+    });
+  });
+  durations() {
+    return [...new Set([25, 45, 60, this.minutes])].sort((a,b) => a - b);
+  }
   readonly today = computed(()=>new Intl.DateTimeFormat('pt-BR',{weekday:'long',day:'numeric',month:'long'}).format(new Date(this.cycles.today()+'T12:00:00')));
   readonly weekCount = computed(()=>this.state().week.filter(a=>a.type!=='rest').length);
-  minutes = 45;
+  minutes = this.activity().minutes || 45;
   editing = false;
   backup: Activity[] | null = null;
   removedSeries: {sessionId:string;exerciseId:string;index:number;set:Series} | null = null;
@@ -58,7 +70,7 @@ class Workspace {
   private originalStoredData: string | null = null;
   constructor(){
     effect(()=>{const id=this.cloud.user()?.id??null;if(id&&id!==this.welcomeUserId)this.welcomeVisible.set(true);this.welcomeUserId=id;});
-    try {this.originalStoredData=appStorage.getItem('ritmo.v1');this.state.set(restore(this.originalStoredData));} catch {this.corruptStorage.set(true);this.notify('Não foi possível ler os dados salvos. O conteúdo original foi preservado.');}
+    try {this.originalStoredData=appStorage.getItem('ritmo.v1');this.state.set(restore(this.originalStoredData));this.selectDay(this.selection());} catch {this.corruptStorage.set(true);this.notify('Não foi possível ler os dados salvos. O conteúdo original foi preservado.');}
     effect(()=>{const state=this.state();this.dirty();if(!this.corruptStorage())try{if(appStorage.getItem('ritmo.v1')!==this.originalStoredData)throw Error('Outra aba alterou seus dados.');const serialized=JSON.stringify(state);appStorage.setItem('ritmo.v1',serialized);this.originalStoredData=serialized;this.storageError.set(false);}catch{this.storageError.set(true);}});
   }
   cycleLabel(){const cycle=this.cycles.active();if(!cycle)return '';const position=cyclePosition(cycle,this.cycles.today());return position.status==='upcoming'?'Ciclo agendado':position.status==='completed'?'Ciclo encerrado':'Semana '+position.week+' de '+position.totalWeeks;}
