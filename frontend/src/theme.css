@@ -23,3 +23,46 @@ input::placeholder,textarea::placeholder{color:light-dark(#5b6850,#bac4ae);opaci
 .licenses-footer{display:block;font-size:11px;line-height:1.7;color:var(--soft-text);margin:25px 0}.licenses-footer a{color:inherit;text-decoration:underline;text-underline-offset:3px}
 @media(max-width:600px){.auth-card>theme-picker{margin-bottom:25px}.rights-form .primary,.rights-form .danger-button{width:100%}.data-rights{padding:22px 18px}.data-rights .builder-actions{align-items:stretch}.data-rights .builder-actions>button{flex:1}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* Hoje: sessão, escolha do dia e ferramentas opcionais. */
+.sidebar nav { margin-top: 40px }
+.sidebar .user { margin-top: auto }
+main .welcome-note { padding-block: 4px; margin-bottom: 24px }
+.today-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(315px, 1fr);
+  gap: 20px;
+}
+.today-layout > * { min-width: 0 }
+.today-layout .next-workout {
+  background: light-dark(#233e35, #1c3029);
+  color: #fff;
+  padding: clamp(20px, 3vw, 38px);
+  --focus: #d7f99a;
+}
+.next-workout .workout-title { margin: 32px 0 }
+.next-workout .workout-title h3 { font-size: clamp(21px, 2vw, 30px); overflow-wrap: anywhere }
+.next-workout .workout-title p, .next-workout .duration-label, .next-workout .muted {
+  color: #d7e4d9;
+  font-size: 13px;
+}
+.next-workout .section-top .subtle-tag { color: #eff8df; background: #ffffff19; font-size: 12px }
+.today-layout .next-workout .primary { background: #d8f59f; color: #183027; min-height: 46px }
+.today-layout .next-workout .primary:hover { background: #e9ffc0 }
+.today-layout .week-overview { display: flex; flex-direction: column; justify-content: space-between; gap: 24px }
+.today-layout .day-selector, .today-layout .week-overview > button { margin: 0 }
+.today-layout .day-selector button > span { font-size: 12px; font-weight: 600 }
+.today-layout .day-selector i { width: 6px; height: 6px }
+.today-tools { margin-top: 24px; border-top: 1px solid var(--border); padding: 0 0 20px }
+.today-tools summary { cursor: pointer; font-weight: 600; font-size: 15px; padding: 20px 0 }
+.today-tools summary::marker { color: var(--focus) }
+.history-tools .page-actions { margin-bottom: 20px; flex-wrap: wrap }
+@media (max-width: 1080px) {
+  .today-layout { grid-template-columns: minmax(0, 1fr); gap: 14px }
+  .today-layout .week-overview { gap: 16px }
+  .next-workout .workout-title { margin: 22px 0 }
+}
+@media (max-width: 900px) {
+  .sidebar nav { margin-top: 0 }
+  main .today-heading { margin-bottom: 16px }
+}
