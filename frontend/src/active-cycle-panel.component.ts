@@ -19,7 +19,7 @@ import type {Activity} from './domain';
  @if(mode()==='today' && hasOtherOngoing()){<div class="notice">Sessão em andamento: {{training.data().active!.plan.title}} <button class="secondary" (click)="resume.emit()">Continuar sessão em andamento →</button></div>}
 
  @if(mode()==='week'){
- <div class="agenda-hint"><span>↕</span> Arraste pela alça para reorganizar <span class="agenda-hint-touch">· ou toque nela e escolha o dia</span></div>
+ <div class="agenda-hint"><span>↕</span> Arraste ou toque na alça para mudar o dia.</div>
  @if(movingId()){<div class="agenda-moving" role="status">Mover {{movingLabel()}} <button class="text-button" (click)="cancelMove()">Cancelar</button></div>}
  <div class="cycle-days agenda-list">@for(date of dates();track date){
  <article class="cycle-day agenda-day" [class.cycle-today]="date===cycles.today()" [class.agenda-over]="overDate()===date" [class.agenda-outside]="outside(date)" [attr.data-agenda-date]="date" (dragover)="dragOver($event,date)" (dragleave)="leave($event,date)" (drop)="drop($event,date)">
